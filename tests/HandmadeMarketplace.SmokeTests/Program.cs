@@ -72,7 +72,10 @@ Check(!(await Page(guest, "/sitemap.xml")).Contains($"/Listings/Details/{id}</lo
 Check((await buyer.GetAsync("/Listings/Edit/" + id)).StatusCode == HttpStatusCode.NotFound, "other seller edit blocked");
 var buyerMine = await Page(buyer, "/Listings/Mine");
 Check((await Post(buyer, "/Listings/Delete", buyerMine, ("id", id))).StatusCode == HttpStatusCode.NotFound, "other seller delete blocked");
-var detail = await Page(seller, "/Listings/Details/" + id); Check(Regex.Matches(detail, "class=\"thumb\"").Count == 2, "two images persisted");
+var detail = await Page(seller, "/Listings/Details/" + id);
+var gallery = Regex.Matches(detail, "<img[^>]+src=\"(/uploads/[^\"]+)\"");
+Check(gallery.Count == 2 && gallery.Select(image => image.Groups[1].Value).Distinct().Count() == 2,
+    "two distinct images persisted");
 var upload = Regex.Match(detail, "src=\"(/uploads/[^\"]+)\"").Groups[1].Value; Check((await guest.GetAsync(upload)).IsSuccessStatusCode, "uploaded image served");
 var dashboard = await Page(admin, "/Admin");
 Check((await Post(admin, "/Admin/Moderate", dashboard, ("id", id), ("approve", "true"))).StatusCode == HttpStatusCode.Redirect, "admin approves listing");

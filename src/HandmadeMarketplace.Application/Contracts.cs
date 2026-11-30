@@ -47,6 +47,7 @@ public class ListingInput
 public interface IMarketplace
 {
     Task<IReadOnlyList<Category>> Categories();
+    Task<IReadOnlyList<Category>> PublicCategories();
     Task<SearchResult> Search(Search search);
     Task<Listing?> Get(int id);
     Task<IReadOnlyList<Listing>> Mine(string userId);
