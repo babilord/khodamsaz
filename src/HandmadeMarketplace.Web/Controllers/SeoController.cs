@@ -25,11 +25,10 @@ public sealed class SeoController(MarketplaceDb database) : Controller
     {
         var publicListings = database.Listings.AsNoTracking().Where(x => x.Status == ListingStatus.Approved);
         var listings = await publicListings.OrderBy(x => x.Id)
-            .Select(x => new { x.Id, x.CategoryId, x.Category.ParentId, x.MakerId, x.City })
+            .Select(x => new { x.Id, x.CategoryId, x.Category.ParentId, x.MakerId })
             .ToListAsync(cancellationToken);
 
-        var paths = new List<string> { "/" };
-        if (listings.Any(x => x.City == Seo.Qazvin)) paths.Add(Seo.QazvinPath);
+        var paths = new List<string> { "/", Seo.QazvinPath };
         paths.AddRange(listings.SelectMany(x => new[] { x.CategoryId, x.ParentId ?? x.CategoryId })
             .Distinct().Order().Select(Seo.CategoryPath));
         paths.AddRange(listings.Select(x => x.MakerId).Distinct().Order(StringComparer.Ordinal).Select(Seo.MakerPath));

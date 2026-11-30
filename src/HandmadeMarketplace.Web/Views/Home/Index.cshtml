@@ -2,7 +2,16 @@
 @using HandmadeMarketplace.Domain
 @model SearchResult
 @{ ViewData["Title"] = "بازار هنر و خلاقیت"; ViewData["HasProductFilters"] = true; var search = (Search)ViewBag.Search; var categories = (IReadOnlyList<Category>)ViewBag.Categories; }
-<section class="hero mb-4"><div class="hero-copy"><div class="eyebrow">هنر ایرانی، از دل کارگاه‌ها</div><h1>@Seo.Brand</h1><h2>هر اثر، داستانی برای گفتن دارد</h2><p>از زیورآلات و شیرینی‌های خانگی تا آثار هنری و ساخته‌های خلاقانه؛ دنیای هنر و خلاقیت را کشف کن.</p><div class="d-flex flex-wrap gap-2 hero-actions"><a class="btn btn-primary" href="#marketplace">کشف آثار هنری</a><a class="btn btn-outline-primary" asp-controller="Listings" asp-action="Edit">من هم می‌سازم</a></div></div>
+<section class="hero mb-4">
+<div class="hero-copy">
+    <div class="eyebrow">@Seo.Brand</div>
+    <h1>بازار محصولات دست‌ساز و صنایع دستی</h1>
+    <p>خودم‌ساز جایی برای معرفی ساخته‌های هنرمندان مستقل و کسب‌وکارهای خانگی در قزوین و سراسر ایران است. از زیورآلات و آثار هنری تا خوراکی‌های خانگی، آگهی‌ها را بر اساس دسته و شهر پیدا کنید و دربارهٔ خرید مستقیماً با سازنده گفت‌وگو کنید.</p>
+    <div class="d-flex flex-wrap gap-2 hero-actions">
+        <a class="btn btn-primary" href="#marketplace">دیدن آگهی‌ها</a>
+        <a class="btn btn-outline-primary" asp-controller="Listings" asp-action="Edit">معرفی ساخته‌های من</a>
+    </div>
+</div>
 @if (ViewData["HomeArtwork"] is string artwork)
 {
     <div class="hero-artwork"><img src="@artwork" asp-append-version="true" width="1536" height="1024" fetchpriority="high" alt="حروف هنری QAZVIN با نقش کاشی، فرش و معماری ایرانی" /></div>
@@ -24,8 +33,9 @@
 <option value="price-asc" selected="@(search.Sort == "price-asc")">ارزان‌ترین‌ها</option>
 <option value="price-desc" selected="@(search.Sort == "price-desc")">گران‌ترین‌ها</option>
 </select><button class="btn btn-primary w-100">اعمال فیلتر</button><a class="btn btn-link w-100" asp-action="Index">پاک کردن فیلترها</a>
-</form></div></div></aside><section id="marketplace" class="col-lg-9"><div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3"><h2 class="h4">از کارگاه‌ها</h2><span class="text-muted small">@Model.Total ساخته</span></div>
-<p class="small"><a href="@Seo.QazvinPath">محصولات دست‌ساز قزوین</a></p>
+</form></div></div></aside><section id="marketplace" class="col-lg-9"><div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3"><h2 class="h4">آگهی‌های محصولات</h2><span class="text-muted small">@Model.Total ساخته</span></div>
+<p class="small"><a href="@Seo.QazvinPath">صنایع دستی و محصولات دست‌ساز قزوین</a></p>
+<partial name="_BrowseCategories" />
 <partial name="_ListingGrid" model="Model.Items" />
 <partial name="_Pagination" model="Model" />
 </section></div>

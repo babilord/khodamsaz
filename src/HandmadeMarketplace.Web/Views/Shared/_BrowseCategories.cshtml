@@ -1,0 +1,12 @@
+@using HandmadeMarketplace.Domain
+@if (ViewData["BrowseCategories"] is IReadOnlyList<Category> { Count: > 0 } categories)
+{
+    <nav class="my-3" aria-label="دسته‌بندی آگهی‌ها">
+        <ul class="list-inline small mb-0">
+            @foreach (var category in categories)
+            {
+                <li class="list-inline-item"><a href="@Seo.CategoryPath(category.Id)">@category.Name</a></li>
+            }
+        </ul>
+    </nav>
+}

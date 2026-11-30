@@ -13,8 +13,8 @@ public static class Seo
     public const string Origin = "https://khodamsaz.ir";
     public const string Qazvin = "قزوین";
     public const string QazvinPath = "/qazvin";
-    public const string HomeTitle = Brand + " | خرید و فروش محصولات دست‌ساز و صنایع دستی";
-    public const string HomeDescription = "در خودم‌ساز محصولات دست‌ساز، صنایع دستی و آثار هنری سازندگان مستقل را کشف کنید. آگهی‌ها را ببینید و مستقیماً با سازنده در ارتباط باشید.";
+    public const string HomeTitle = Brand + " | خرید و فروش محصولات دست‌ساز، خانگی و صنایع دستی";
+    public const string HomeDescription = "خودم‌ساز بازار آنلاین آگهی محصولات دست‌ساز، صنایع دستی و محصولات خانگی در قزوین و سراسر ایران است. ساخته‌های خود را معرفی کنید یا مستقیماً با سازندگان در ارتباط باشید.";
 
     public static string Absolute(string path) => Origin + path;
     public static string ProductPath(int id) => FormattableString.Invariant($"/Listings/Details/{id}");
@@ -64,7 +64,7 @@ public static class Seo
     public static SeoPage Product(Listing listing, bool canonicalRequest)
     {
         var path = ProductPath(listing.Id);
-        var title = $"{listing.Title} | {Brand}";
+        var title = $"{listing.Title} در {listing.City} | {Brand}";
         var description = Summary(listing.Description, $"{listing.Title}، {listing.Category.Name} در {listing.City}.");
         if (listing.Status != ListingStatus.Approved) return new(title, description, Index: false);
         var images = listing.Images.Select(x => ProductImage(x.Path)).OfType<string>().ToArray();

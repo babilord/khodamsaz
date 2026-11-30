@@ -75,11 +75,21 @@ def main():
         return Head(request(path)[1].decode("utf-8"))
 
     home = document("/")
-    assert home.lang == ("fa", "rtl") and "خودم‌ساز" in home.title
+    assert home.lang == ("fa-IR", "rtl")
+    assert home.title == "خودم‌ساز | خرید و فروش محصولات دست‌ساز، خانگی و صنایع دستی"
     assert home.canonical == ORIGIN + "/" and home.meta["og:url"] == home.canonical
     assert "دست‌ساز" in home.meta["description"]
     assert "robots" not in home.meta
     home_markup = request("/")[1].decode()
+    assert "بازار محصولات دست‌ساز و صنایع دستی</h1>" in home_markup
+    qazvin = document("/qazvin")
+    assert qazvin.canonical == ORIGIN + "/qazvin" and "robots" not in qazvin.meta
+    assert qazvin.title == "صنایع دستی قزوین و محصولات دست‌ساز محلی | خودم‌ساز"
+    assert "محصولات خانگی قزوین" in qazvin.meta["description"]
+    assert 'href="/qazvin"' in home_markup
+    assert "ثبت آگهی محصولات دست‌ساز در قزوین" in request("/qazvin")[1].decode()
+    assert "noindex" in document("/qazvin?sort=oldest").meta["robots"]
+    request("/qazvin?page=99999", 404)
     versioned_css = re.search(r'href="(/css/site\.css\?v=[^"]+)"', home_markup).group(1)
     assert "immutable" in request(versioned_css)[0]["Cache-Control"]
     graph = home.schema[0]
@@ -107,7 +117,11 @@ def main():
                for url in urls)
     paths = [urlsplit(url).path for url in urls]
     products = [path for path in paths if path.startswith("/Listings/Details/")]
-    assert products and any(path.startswith("/categories/") for path in paths)
+    categories = [path for path in paths if path.startswith("/categories/")]
+    assert products and categories and "/qazvin" in paths
+    for path in categories:
+        assert f'href="{path}"' in home_markup
+        assert "noindex" in document(path + "?sort=oldest").meta["robots"]
 
     for path in paths:
         page = document(path)
@@ -125,6 +139,7 @@ def main():
             continue
         product = next(node for node in nodes if node["@type"] == "Product")
         assert product["name"] in page.title and page.meta["description"] == product["description"]
+        assert " در " in page.title
         assert product["url"] == page.canonical
         assert not {"aggregateRating", "review", "availability"}.intersection(product)
         if "offers" in product:

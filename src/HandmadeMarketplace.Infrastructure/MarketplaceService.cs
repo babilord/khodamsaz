@@ -6,6 +6,11 @@ public class MarketplaceService(MarketplaceDb db) : IMarketplace
 {
     private IQueryable<Listing> Listings => db.Listings.Include(x => x.Category).Include(x => x.Images);
     public async Task<IReadOnlyList<Category>> Categories() => await db.Categories.AsNoTracking().OrderBy(x => x.ParentId).ThenBy(x => x.Name).ToListAsync();
+    public async Task<IReadOnlyList<Category>> PublicCategories() => await db.Categories.AsNoTracking()
+        .Where(category => db.Listings.Any(listing => listing.Status == ListingStatus.Approved
+            && (listing.CategoryId == category.Id || listing.Category.ParentId == category.Id)))
+        .OrderBy(category => category.ParentId).ThenBy(category => category.Name).ToListAsync();
+
     public async Task<SearchResult> Search(Search s)
     {
         var q = Listings.AsNoTracking().Where(x => x.Status == ListingStatus.Approved);

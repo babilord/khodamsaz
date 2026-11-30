@@ -45,6 +45,15 @@ async def main():
    else: assert await page.locator('#q').is_visible()
    ids=await page.locator('[id]').evaluate_all('(es)=>es.map(e=>e.id)'); assert len(ids)==len(set(ids))
    await page.screenshot(path=f'.artifacts/mobile-home-{w}.png',full_page=True)
+   category = await page.locator('nav[aria-label="دسته‌بندی آگهی‌ها"] a').first.get_attribute('href')
+   product = await page.locator('.listing-card h3 a').first.get_attribute('href')
+   for path in ['/qazvin', category, product]:
+    response = await page.goto(ROOT+path)
+    assert response.status == 200
+    assert await page.locator('html').get_attribute('lang') == 'fa-IR'
+    assert await page.locator('html').get_attribute('dir') == 'rtl'
+    assert await page.locator('h1').is_visible()
+    assert not await page.evaluate('document.documentElement.scrollWidth>innerWidth'), (path, w)
    for path in ['/Account/Login','/Account/Register']:
     await page.goto(ROOT+path); assert not await page.locator('.mobile-filter-trigger').count()
     assert not await page.evaluate('document.documentElement.scrollWidth>innerWidth')
