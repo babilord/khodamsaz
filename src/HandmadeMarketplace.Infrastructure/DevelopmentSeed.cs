@@ -26,6 +26,12 @@ public static class DevelopmentSeed
             string[] children = ["گردنبند و دستبند", "کیک و شیرینی", "وسایل چوبی", "ربات آموزشی", "لباس دست‌دوز", "نقاشی و تصویرسازی"];
             for (int i = 0; i < parents.Count; i++) db.Categories.Add(new() { Name = children[i], ParentId = parents[i].Id }); await db.SaveChangesAsync();
         }
+        // Category initialization is additive and idempotent so existing databases receive it too.
+        if (!await db.Categories.AnyAsync(x => x.Name == "شمع" && x.ParentId == null))
+        {
+            db.Categories.Add(new Category { Name = "شمع" });
+            await db.SaveChangesAsync();
+        }
         if (!await db.Listings.AnyAsync()) {
             var categories = await db.Categories.Where(x => x.ParentId != null).OrderBy(x => x.Id).ToListAsync();
             string[] titles = ["گردنبند دست‌ساز با سنگ فیروزه", "شیرینی نخودچی خانگی تازه", "چراغ رومیزی چوب گردو", "ربات مسیریاب آموزشی", "مانتو کتان دست‌دوز", "تابلوی آبرنگ کوچه‌های کاشان"];

@@ -10,7 +10,9 @@ document.querySelectorAll('input[type="password"]').forEach((input,index) => {
  button.addEventListener('click',()=>{const show=input.type==='password'; input.type=show?'text':'password'; button.setAttribute('aria-pressed',String(show));button.setAttribute('aria-label',show?'پنهان کردن رمز عبور':'نمایش رمز عبور');}); wrap.append(button);
 });
 document.querySelectorAll('[data-price]').forEach(input=>{
- const format=()=>{const raw=input.value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬]/g,'');if (/^\d+$/.test(raw)) input.value=digits(raw.replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'٬'));};format();input.addEventListener('blur',format);
+ const normalize=value=>value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s,٬]/g,'');
+ const format=()=>{const start=input.selectionStart??input.value.length, before=normalize(input.value.slice(0,start));const raw=normalize(input.value);if(raw===''){input.value='';return;}if(!/^\d+$/.test(raw))return;const clean=raw.replace(/^0+(?=\d)/,'');const grouped=clean.replace(/\B(?=(\d{3})+(?!\d))/g,'٬');input.value=digits(grouped);const caret=digits(clean.slice(0,before.length).replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'٬')).length;input.setSelectionRange(caret,caret);};
+ format(); input.addEventListener('input',format);
 });
 // Close the navigation before showing filters, then restore focus to its trigger.
 const filterPanel=document.getElementById('product-filters');

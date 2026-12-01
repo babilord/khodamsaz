@@ -20,6 +20,11 @@ public static class DatabaseSeed
             string[] children = ["گردنبند و دستبند", "کیک و شیرینی", "وسایل چوبی", "ربات آموزشی", "لباس دست‌دوز", "نقاشی و تصویرسازی"];
             for (int i = 0; i < parents.Count; i++) db.Categories.Add(new() { Name = children[i], ParentId = parents[i].Id }); await db.SaveChangesAsync();
         }
+        if (!await db.Categories.AnyAsync(x => x.Name == "شمع" && x.ParentId == null))
+        {
+            db.Categories.Add(new Category { Name = "شمع" });
+            await db.SaveChangesAsync();
+        }
 
         var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
         var users = services.GetRequiredService<UserManager<AppUser>>();
