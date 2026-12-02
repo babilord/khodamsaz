@@ -11,8 +11,31 @@ document.querySelectorAll('input[type="password"]').forEach((input,index) => {
 });
 document.querySelectorAll('[data-price]').forEach(input=>{
  const normalize=value=>value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[\s,٬]/g,'');
- const format=()=>{const start=input.selectionStart??input.value.length, before=normalize(input.value.slice(0,start));const raw=normalize(input.value);if(raw===''){input.value='';return;}if(!/^\d+$/.test(raw))return;const clean=raw.replace(/^0+(?=\d)/,'');const grouped=clean.replace(/\B(?=(\d{3})+(?!\d))/g,'٬');input.value=digits(grouped);const caret=digits(clean.slice(0,before.length).replace(/^0+(?=\d)/,'').replace(/\B(?=(\d{3})+(?!\d))/g,'٬')).length;input.setSelectionRange(caret,caret);};
- format(); input.addEventListener('input',format);
+ const format=()=>{
+  const value=input.value;
+  const raw=normalize(value);
+  if(!/^\d*$/.test(raw))return;
+  const start=input.selectionStart??value.length;
+  const clean=raw.replace(/^0+(?=\d)/,'');
+  const digitCount=Math.max(0,normalize(value.slice(0,start)).length-(raw.length-clean.length));
+  const formatted=digits(clean.replace(/\B(?=(\d{3})+(?!\d))/g,'٬'));
+  if(formatted===value)return;
+  input.value=formatted;
+  let caret=0;
+  let remaining=digitCount;
+  while(remaining>0 && caret<formatted.length){
+   if(formatted[caret++]!=='٬')remaining--;
+  }
+  input.setSelectionRange(caret,caret);
+ };
+ format();
+ input.addEventListener('input',format);
+ input.form?.addEventListener('formdata',event=>{
+  const raw=normalize(input.value);
+  if(/^\d+$/.test(raw) && event.formData.has(input.name)){
+   event.formData.set(input.name,raw);
+  }
+ });
 });
 // Close the navigation before showing filters, then restore focus to its trigger.
 const filterPanel=document.getElementById('product-filters');

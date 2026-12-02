@@ -28,7 +28,10 @@ var forbidden = await buyer.GetAsync("/Admin"); Check(forbidden.StatusCode == Ht
 var profile = await Page(seller, "/Account/Profile");
 Check((await Post(seller, "/Account/Profile", profile, ("Name", "سارا رضایی"), ("City", "اصفهان"), ("Bio", "سازنده زیورآلات و هنرهای دستی؛ سفارش اختصاصی می‌پذیرم."))).StatusCode == HttpStatusCode.Redirect, "profile update");
 var edit = await Page(seller, "/Listings/Edit");
-var category = Regex.Match(edit, "<option value=\"([1-9][0-9]*)\"").Groups[1].Value;
+var candleOptions = Regex.Matches(WebUtility.HtmlDecode(edit), "<option value=\"([1-9][0-9]*)\"[^>]*>شمع</option>");
+Check(candleOptions.Count == 1, "create form has exactly one candle option");
+var category = candleOptions[0].Groups[1].Value;
+Check(WebUtility.HtmlDecode(await Page(guest, "/")).Contains("شمع"), "home offers candle browsing");
 const string descriptionLengthMessage = "لطفاً توضیحات محصول را بین ۱۰ تا ۴۰۰۰ کاراکتر وارد کنید.";
 async Task CheckListingError(string field, string value, string message)
 {
@@ -103,6 +106,7 @@ Check((await Page(buyer, threadUrl)).Contains("با خوشحالی"), "reply vis
 Check((await admin.GetAsync(replyUrl)).StatusCode == HttpStatusCode.NotFound, "private conversation hidden from third party");
 // Edits must return an approved listing to moderation.
 edit = await Page(seller, "/Listings/Edit/" + id);
+Check(Regex.IsMatch(WebUtility.HtmlDecode(edit), $"""<option value="{category}"[^>]*selected[^>]*>شمع</option>"""), "edit preselects candle category");
 Check((await Post(seller, "/Listings/Edit", edit, ("Id", id), ("Title", title), ("Description", new string('ا', 4000)), ("City", "شیراز"), ("Price", "800000"), ("CategoryId", category))).StatusCode == HttpStatusCode.Redirect, "edit listing accepts 4000-character description");
 Check((await guest.GetAsync("/Listings/Details/" + id)).StatusCode == HttpStatusCode.NotFound, "edited listing requires reapproval");
 dashboard = await Page(admin, "/Admin");
@@ -110,6 +114,7 @@ await Post(admin, "/Admin/Moderate", dashboard, ("id", id), ("approve", "false")
 Check((await guest.GetAsync("/Listings/Details/" + id)).StatusCode == HttpStatusCode.NotFound, "rejected listing hidden");
 await Post(admin, "/Admin/Moderate", dashboard, ("id", id), ("approve", "true"));
 Check((await Page(guest, "/?CategoryId=" + category + "&Q=" + Uri.EscapeDataString(title))).Contains(title), "category filter includes approved listing");
+Check((await Page(guest, "/categories/" + category)).Contains(title), "candle catalog includes approved listing");
 mine = await Page(seller, "/Listings/Mine");
 Check((await Post(seller, "/Listings/Sold", mine, ("id", id))).StatusCode == HttpStatusCode.Redirect, "mark sold");
 Check((await guest.GetAsync("/Listings/Details/" + id)).StatusCode == HttpStatusCode.NotFound, "sold listing hidden from public");
